@@ -6,8 +6,9 @@ import type { Activity, Settings as S, TableName } from '../lib/types'
 import { Field, PageHead, errorMessage, useToast } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { useLogoUrl } from '../components/Layout'
+import { DocStyleForm } from './DocStyleForm'
 
-const TABS = ['Identité', 'Facturation', 'Activités', 'Sauvegarde'] as const
+const TABS = ['Identité', 'Facturation', 'Modèle de document', 'Activités', 'Sauvegarde'] as const
 
 export function Settings() {
   const [tab, setTab] = useState<(typeof TABS)[number]>('Identité')
@@ -23,6 +24,7 @@ export function Settings() {
       </div>
       {tab === 'Identité' && <IdentityForm />}
       {tab === 'Facturation' && <BillingForm />}
+      {tab === 'Modèle de document' && <DocStyleForm />}
       {tab === 'Activités' && <Activities />}
       {tab === 'Sauvegarde' && <Backup />}
     </>

@@ -8,6 +8,12 @@ import type { Project, ProjectStatus } from '../lib/types'
 import { Badge, Field, confirmDelete, errorMessage, useToast } from '../components/ui'
 import { Icon } from '../components/Icon'
 import { ClientModal, EMPTY_CLIENT } from './Clients'
+import { createDraft, docStatus } from './Documents'
+import { IndyImportModal } from './IndyImport'
+import { DOC_KIND } from '../lib/labels'
+import { paidAmount } from '../lib/documents'
+import { money } from '../lib/format'
+import type { DocKind } from '../lib/types'
 
 export function ProjectDetail() {
   const { id } = useParams()
@@ -146,10 +152,7 @@ export function ProjectDetail() {
         <div className="stack" style={{ gap: 16 }}>
           <Milestones projectId={p.id} />
           <Files projectId={p.id} />
-          <div className="card">
-            <div className="card-head"><h2>Devis & factures</h2></div>
-            <p className="muted small">Les devis, factures et paiements de ce projet apparaîtront ici à l'étape 4.</p>
-          </div>
+          <ProjectDocuments project={p} />
         </div>
       </div>
       {newClient && <ClientModal client={{ ...EMPTY_CLIENT }} onClose={() => setNewClient(false)} onSaved={(c) => set('client_id', c.id)} />}
@@ -262,6 +265,64 @@ function Files({ projectId }: { projectId: string }) {
           <button className="btn sm ghost" onClick={() => remove(f.id, f.path)} aria-label="Supprimer"><Icon name="trash" /></button>
         </div>
       ))}
+    </div>
+  )
+}
+
+function ProjectDocuments({ project }: { project: Project }) {
+  const { settings } = useApp()
+  const navigate = useNavigate()
+  const toast = useToast()
+  const { rows: docs } = useTable('documents', { eq: { project_id: project.id }, order: 'issue_date' })
+  const { rows: payments } = useTable('payments')
+  const [importing, setImporting] = useState(false)
+
+  const create = async (kind: DocKind) => {
+    if (!settings) return
+    try {
+      const id = await createDraft(kind, settings, {
+        project_id: project.id,
+        client_id: project.client_id,
+        activity_id: project.activity_id,
+        title: project.title,
+      })
+      navigate(`/documents/${id}`)
+    } catch (e) {
+      toast('Erreur : ' + errorMessage(e))
+    }
+  }
+
+  const invoices = docs.filter((d) => d.kind !== 'devis' && d.number && d.status !== 'annule')
+  const billed = invoices.reduce((s, d) => s + d.total_ttc, 0)
+  const received = invoices.reduce((s, d) => s + paidAmount(d.id, payments), 0)
+
+  return (
+    <div className="card">
+      <div className="card-head"><h2>Devis & factures</h2></div>
+      {docs.length === 0 && <p className="muted small" style={{ marginBottom: 12 }}>Aucun document pour ce projet.</p>}
+      {docs.map((d) => {
+        const st = docStatus(d, paidAmount(d.id, payments))
+        return (
+          <Link key={d.id} to={`/documents/${d.id}`} className="row" style={{ justifyContent: 'space-between', padding: '6px 0', flexWrap: 'nowrap', color: 'var(--text)' }}>
+            <span style={{ minWidth: 0 }}>
+              <strong>{DOC_KIND[d.kind]}</strong> <span className="muted small">{d.number ?? 'brouillon'}{d.source === 'indy' ? ' · Indy' : ''}</span>
+            </span>
+            <span className="row" style={{ flexWrap: 'nowrap', gap: 8 }}>
+              <span className="num small">{money(d.total_ttc)}</span>
+              <Badge tone={st.tone}>{st.label}</Badge>
+            </span>
+          </Link>
+        )
+      })}
+      {invoices.length > 0 && (
+        <p className="small muted" style={{ marginTop: 8 }}>Facturé {money(billed)} · encaissé {money(received)}</p>
+      )}
+      <div className="row" style={{ marginTop: 12 }}>
+        <button className="btn sm" onClick={() => create('devis')}><Icon name="plus" /> Devis</button>
+        <button className="btn sm" onClick={() => create('facture')}><Icon name="plus" /> Facture</button>
+        <button className="btn sm" onClick={() => setImporting(true)}><Icon name="upload" /> Indy</button>
+      </div>
+      {importing && <IndyImportModal projectId={project.id} onClose={() => setImporting(false)} />}
     </div>
   )
 }

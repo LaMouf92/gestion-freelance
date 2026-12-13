@@ -23,6 +23,21 @@ export interface Settings {
   footer_note: string
   micro_threshold: number
   logo_path: string | null
+  doc_style: DocStyle
+}
+
+export interface DocStyle {
+  accent: string
+  font: 'Helvetica' | 'Times-Roman' | 'Courier' | 'custom'
+  font_regular_path: string | null
+  font_bold_path: string | null
+  header: 'bande' | 'sobre'
+  logo_position: 'gauche' | 'droite'
+  logo_height: number
+  show_bank: boolean
+  quote_intro: string
+  invoice_intro: string
+  signature_block: boolean
 }
 
 export type ActivityCategory = 'BNC' | 'BIC_services' | 'BIC_vente'
@@ -90,6 +105,13 @@ export interface DocLine {
   unit_price: number
 }
 
+export interface Deduction {
+  document_id: UUID
+  number: string
+  amount_ht: number
+  amount_ttc: number
+}
+
 export type DocKind = 'devis' | 'facture' | 'acompte'
 export type DocStatus = 'brouillon' | 'envoye' | 'accepte' | 'refuse' | 'paye' | 'annule'
 
@@ -108,7 +130,7 @@ export interface Doc {
   title: string
   lines: DocLine[]
   deposit_percent: number | null
-  deposits_deducted: { document_id: UUID; number: string; amount: number }[]
+  deposits_deducted: Deduction[]
   tva_rate: number
   total_ht: number
   total_tva: number

@@ -282,3 +282,39 @@ table.table { width: 100%; border-collapse: collapse; font-size: 14px; }
 .pill-stat.brand span, .pill-stat.brand strong, .pill-stat.brand small { color: #fff; }
 .pill-stat.brand small { opacity: 0.8; }
 @media (max-width: 599px) { .cal-summary { flex-direction: column; } .pill-stat { border-radius: var(--radius); } }
+
+/* ---------- Lignes de devis / facture ---------- */
+.lines-head, .line-row { display: grid; grid-template-columns: minmax(0, 1fr) 64px 104px 96px 96px 104px; gap: 8px; align-items: start; }
+.lines-head { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 0 0 6px; }
+.line-row { padding: 8px 0; border-top: 1px solid var(--border); }
+.line-desc { min-height: 40px !important; height: 40px; }
+.line-total { padding-top: 10px; font-weight: 600; }
+.line-actions { display: flex; gap: 0; justify-content: flex-end; padding-top: 4px; }
+.line-actions .btn { padding: 0 8px; }
+@media (max-width: 1199px) {
+  .lines-head { display: none; }
+  .line-row { grid-template-columns: 1fr 1fr 1fr; }
+  .line-desc { grid-column: 1 / -1; height: 64px; }
+  .line-total { padding-top: 0; text-align: left; align-self: center; }
+  .line-actions { grid-column: 2 / -1; padding-top: 0; }
+}
+
+/* ---------- Éditeur de document ---------- */
+.editor-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.preview-pane { position: sticky; top: 16px; }
+.preview-frame { width: 100%; height: calc(100vh - 120px); min-height: 520px; border: 1px solid var(--border); border-radius: var(--radius); background: #525659; }
+.editor-switch { display: none; margin-bottom: 16px; }
+@media (max-width: 1099px) {
+  .editor-grid { grid-template-columns: minmax(0, 1fr); }
+  .editor-switch { display: inline-flex; }
+  .editor-grid[data-pane='form'] .preview-pane { display: none; }
+  .editor-grid[data-pane='preview'] .form-pane { display: none; }
+  .preview-pane { position: static; }
+  .preview-frame { height: 75vh; }
+}
+.totals-box { margin-left: auto; max-width: 320px; }
+.totals-box .row { justify-content: space-between; padding: 3px 0; }
+.totals-box .grand { font-weight: 700; font-size: 17px; border-top: 1px solid var(--border); margin-top: 6px; padding-top: 8px; }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; font-size: 14px; }
+.kv dt { color: var(--text-2); }
+.kv dd { margin: 0; }

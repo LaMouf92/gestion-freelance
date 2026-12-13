@@ -1,4 +1,18 @@
-import type { Activity, Settings } from './types'
+import type { Activity, DocStyle, Settings } from './types'
+
+export const DEFAULT_DOC_STYLE: DocStyle = {
+  accent: '#0203e9',
+  font: 'Helvetica',
+  font_regular_path: null,
+  font_bold_path: null,
+  header: 'bande',
+  logo_position: 'gauche',
+  logo_height: 40,
+  show_bank: true,
+  quote_intro: '',
+  invoice_intro: '',
+  signature_block: true,
+}
 
 export const DEFAULT_SETTINGS: Settings = {
   full_name: '',
@@ -23,6 +37,7 @@ export const DEFAULT_SETTINGS: Settings = {
   footer_note: '',
   micro_threshold: 77700,
   logo_path: null,
+  doc_style: DEFAULT_DOC_STYLE,
 }
 
 /** Taux 2026 indicatifs — à vérifier sur autoentrepreneur.urssaf.fr */

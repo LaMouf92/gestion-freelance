@@ -7,7 +7,12 @@
  */
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import type { Settings, TableName, Tables } from './types'
-import { DEFAULT_SETTINGS, DEFAULT_ACTIVITIES } from './defaults'
+import { DEFAULT_SETTINGS, DEFAULT_ACTIVITIES, DEFAULT_DOC_STYLE } from './defaults'
+
+/** Complète les paramètres enregistrés avec les valeurs par défaut */
+function withDefaults(row: Partial<Settings> | null | undefined): Settings {
+  return { ...DEFAULT_SETTINGS, ...(row ?? {}), doc_style: { ...DEFAULT_DOC_STYLE, ...(row?.doc_style ?? {}) } }
+}
 
 type Row<T extends TableName> = Tables[T]
 type Filters = Record<string, string | number | boolean | null>
@@ -103,12 +108,12 @@ class SupabaseBackend implements Backend {
     const uid = await this.uid()
     const { data, error } = await this.sb.from('settings').select('*').eq('user_id', uid).maybeSingle()
     if (error) throw error
-    if (data) return { ...DEFAULT_SETTINGS, ...data } as Settings
+    if (data) return withDefaults(data)
     // Première connexion : on crée les paramètres et les activités par défaut
     const { data: created, error: e2 } = await this.sb.from('settings').insert({}).select().single()
     if (e2) throw e2
     await this.sb.from('activities').insert(DEFAULT_ACTIVITIES)
-    return { ...DEFAULT_SETTINGS, ...created } as Settings
+    return withDefaults(created)
   }
   async saveSettings(patch: Partial<Settings>) {
     const uid = await this.uid()
@@ -119,7 +124,7 @@ class SupabaseBackend implements Backend {
       .select()
       .single()
     if (error) throw error
-    return { ...DEFAULT_SETTINGS, ...data } as Settings
+    return withDefaults(data)
   }
   async nextNumber(series: string) {
     const { data, error } = await this.sb.rpc('next_number', { p_series: series })
@@ -249,11 +254,11 @@ class DemoBackend implements Backend {
       s.tables.activities = DEFAULT_ACTIVITIES.map((a) => ({ id: crypto.randomUUID(), ...a }))
       this.write(s)
     }
-    return { ...DEFAULT_SETTINGS, ...s.settings }
+    return withDefaults(s.settings)
   }
   async saveSettings(patch: Partial<Settings>) {
     const s = this.read()
-    s.settings = { ...DEFAULT_SETTINGS, ...s.settings, ...patch }
+    s.settings = withDefaults({ ...s.settings, ...patch })
     this.write(s)
     return s.settings
   }

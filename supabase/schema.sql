@@ -30,6 +30,7 @@ create table if not exists settings (
   footer_note text default '',
   micro_threshold numeric default 77700,
   logo_path text,
+  doc_style jsonb default '{}'::jsonb,     -- apparence des devis et factures
   updated_at timestamptz default now()
 );
 
@@ -88,6 +89,7 @@ create table if not exists projects (
 
 -- (mise à jour d'une base déjà créée)
 alter table projects add column if not exists estimated_amount numeric;
+alter table settings add column if not exists doc_style jsonb default '{}'::jsonb;
 
 create table if not exists milestones (
   id uuid primary key default gen_random_uuid(),

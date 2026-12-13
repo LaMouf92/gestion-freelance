@@ -10,6 +10,8 @@ import { Clients } from './pages/Clients'
 import { Projects } from './pages/Projects'
 import { ProjectDetail } from './pages/ProjectDetail'
 import { Planning } from './pages/Planning'
+import { Documents } from './pages/Documents'
+import { DocumentEditor } from './pages/DocumentEditor'
 
 function Routed() {
   const { user, loading, settings } = useApp()
@@ -23,7 +25,8 @@ function Routed() {
         <Route path="projets" element={<Projects />} />
         <Route path="projets/:id" element={<ProjectDetail />} />
         <Route path="clients" element={<Clients />} />
-        <Route path="documents" element={<Placeholder title="Devis & factures" icon="file" step="étape 4" />} />
+        <Route path="documents" element={<Documents />} />
+        <Route path="documents/:id" element={<DocumentEditor />} />
         <Route path="banque" element={<Placeholder title="Banque" icon="bank" step="étape 5" />} />
         <Route path="urssaf" element={<Placeholder title="Urssaf" icon="shield" step="étape 6" />} />
         <Route path="parametres" element={<Settings />} />
